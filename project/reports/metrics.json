@@ -1,0 +1,109 @@
+{
+  "student": {
+    "name": "Mohammad Ramish Ansari",
+    "aicte_id": "STU6a37b4f88b1a31782035704",
+    "email": "ansariramish35@gmail.com",
+    "programme": "VOIS AICTE Batch 2 (2026-2027)"
+  },
+  "dataset": {
+    "rows_raw": 3276,
+    "rows_after_dedup": 3276,
+    "features": [
+      "ph",
+      "Hardness",
+      "Solids",
+      "Chloramines",
+      "Sulfate",
+      "Conductivity",
+      "Organic_carbon",
+      "Trihalomethanes",
+      "Turbidity"
+    ],
+    "missing": {
+      "ph": 14.99,
+      "Hardness": 0.0,
+      "Solids": 0.0,
+      "Chloramines": 0.0,
+      "Sulfate": 23.84,
+      "Conductivity": 0.0,
+      "Organic_carbon": 0.0,
+      "Trihalomethanes": 4.95,
+      "Turbidity": 0.0,
+      "Potability": 0.0
+    },
+    "duplicates": 0,
+    "class_counts": {
+      "0": 1998,
+      "1": 1278
+    }
+  },
+  "evaluation": {
+    "split": "80/20 stratified, random_state=42",
+    "cv": "5-fold stratified on training data"
+  },
+  "metrics": [
+    {
+      "Model": "Random Forest",
+      "Accuracy": 0.6738,
+      "Precision": 0.6193,
+      "Recall": 0.4258,
+      "F1": 0.5046,
+      "ROC_AUC": 0.67,
+      "CV_F1_mean": 0.5076,
+      "CV_F1_std": 0.023,
+      "CV_Acc_mean": 0.6718
+    },
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 0.5244,
+      "Precision": 0.4146,
+      "Recall": 0.5312,
+      "F1": 0.4658,
+      "ROC_AUC": 0.5474,
+      "CV_F1_mean": 0.4155,
+      "CV_F1_std": 0.0283,
+      "CV_Acc_mean": 0.4947
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Accuracy": 0.6677,
+      "Precision": 0.6827,
+      "Recall": 0.2773,
+      "F1": 0.3944,
+      "ROC_AUC": 0.6472,
+      "CV_F1_mean": 0.3557,
+      "CV_F1_std": 0.0457,
+      "CV_Acc_mean": 0.6382
+    },
+    {
+      "Model": "Decision Tree",
+      "Accuracy": 0.622,
+      "Precision": 0.5323,
+      "Recall": 0.2578,
+      "F1": 0.3474,
+      "ROC_AUC": 0.5878,
+      "CV_F1_mean": 0.3875,
+      "CV_F1_std": 0.0476,
+      "CV_Acc_mean": 0.6256
+    }
+  ],
+  "best_model": "Random Forest",
+  "sample_prediction": {
+    "Logistic Regression": {
+      "class": 0,
+      "p_potable": 0.4974
+    },
+    "Decision Tree": {
+      "class": 0,
+      "p_potable": 0.4832
+    },
+    "Random Forest": {
+      "class": 0,
+      "p_potable": 0.3655
+    },
+    "Gradient Boosting": {
+      "class": 0,
+      "p_potable": 0.3478
+    }
+  }
+}

@@ -1,0 +1,139 @@
+==========================================================================
+STEP 1 - LOAD & INSPECT
+==========================================================================
+Rows: 3276   Columns: 10
+Column dtypes:
+ph                 float64
+Hardness           float64
+Solids             float64
+Chloramines        float64
+Sulfate            float64
+Conductivity       float64
+Organic_carbon     float64
+Trihalomethanes    float64
+Turbidity          float64
+Potability           int64
+
+Missing values:
+                 missing  percent
+Sulfate              781    23.84
+ph                   491    14.99
+Trihalomethanes      162     4.95
+
+Duplicate rows: 0
+Target balance:
+Potability
+0    1998
+1    1278
+Potable share: 39.01%  -> mildly imbalanced (~40/60)
+
+Descriptive statistics:
+                  count      mean      std     min       25%       50%       75%       max
+ph               2785.0      7.08     1.59    0.00      6.09      7.04      8.06     14.00
+Hardness         3276.0    196.37    32.88   47.43    176.85    196.97    216.67    323.12
+Solids           3276.0  22014.09  8768.57  320.94  15666.69  20927.83  27332.76  61227.20
+Chloramines      3276.0      7.12     1.58    0.35      6.13      7.13      8.11     13.13
+Sulfate          2495.0    333.78    41.42  129.00    307.70    333.07    359.95    481.03
+Conductivity     3276.0    426.21    80.82  181.48    365.73    421.88    481.79    753.34
+Organic_carbon   3276.0     14.28     3.31    2.20     12.07     14.22     16.56     28.30
+Trihalomethanes  3114.0     66.40    16.18    0.74     55.84     66.62     77.34    124.00
+Turbidity        3276.0      3.97     0.78    1.45      3.44      3.96      4.50      6.74
+
+Domain sanity checks: {'ph outside 0-14': 0, 'negative values anywhere': 0}
+
+==========================================================================
+STEP 2 - CLEAN
+==========================================================================
+Dropped duplicated rows: 0 (remaining 3276).
+Missing values are handled by a SimpleImputer(strategy='median') that lives
+inside each scikit-learn Pipeline. It is fitted on the TRAINING fold only,
+so the test set never influences the imputation statistics (no leakage).
+Rows retained for modelling: 3276
+
+==========================================================================
+STEP 3 - VISUALISE
+==========================================================================
+Correlation with the target (sorted):
+Solids             0.034
+Organic_carbon    -0.030
+Chloramines        0.024
+Sulfate           -0.024
+Hardness          -0.014
+Conductivity      -0.008
+Trihalomethanes    0.007
+ph                -0.004
+Turbidity          0.002
+-> All |r| values are very small (<= ~0.03): no single measurement
+   separates potable from non-potable water on its own.
+
+==========================================================================
+STEP 4 - PREPARE (split + leakage-safe pipelines)
+==========================================================================
+Train: 2620 rows | Test: 656 rows (80/20, stratified)
+Train class share: {0: 0.61, 1: 0.39}
+Test  class share: {0: 0.61, 1: 0.39}
+
+==========================================================================
+STEP 5 - TRAIN MODELS
+==========================================================================
+  trained: Logistic Regression    test F1 = 0.4658 | CV F1 = 0.4155 +/- 0.0283
+  trained: Decision Tree          test F1 = 0.3474 | CV F1 = 0.3875 +/- 0.0476
+  trained: Random Forest          test F1 = 0.5046 | CV F1 = 0.5076 +/- 0.0230
+  trained: Gradient Boosting      test F1 = 0.3944 | CV F1 = 0.3557 +/- 0.0457
+
+Model comparison (sorted by test F1):
+              Model  Accuracy  Precision  Recall     F1  ROC_AUC  CV_F1_mean  CV_F1_std  CV_Acc_mean
+      Random Forest    0.6738     0.6193  0.4258 0.5046   0.6700      0.5076     0.0230       0.6718
+Logistic Regression    0.5244     0.4146  0.5312 0.4658   0.5474      0.4155     0.0283       0.4947
+  Gradient Boosting    0.6677     0.6827  0.2773 0.3944   0.6472      0.3557     0.0457       0.6382
+      Decision Tree    0.6220     0.5323  0.2578 0.3474   0.5878      0.3875     0.0476       0.6256
+
+Best model by test F1: Random Forest
+
+Classification report for the best model:
+                 precision    recall  f1-score   support
+
+Not potable (0)     0.6937    0.8325    0.7568       400
+    Potable (1)     0.6193    0.4258    0.5046       256
+
+       accuracy                         0.6738       656
+      macro avg     0.6565    0.6291    0.6307       656
+   weighted avg     0.6647    0.6738    0.6584       656
+
+
+==========================================================================
+STEP 6 - EVALUATION PLOTS
+==========================================================================
+Tree importance ranking (Random Forest):
+        Feature  Random Forest  Gradient Boosting
+             ph         0.1564             0.2451
+        Sulfate         0.1532             0.1878
+       Hardness         0.1250             0.1092
+    Chloramines         0.1184             0.1329
+         Solids         0.1118             0.1260
+   Conductivity         0.0887             0.0636
+      Turbidity         0.0831             0.0520
+ Organic_carbon         0.0828             0.0491
+Trihalomethanes         0.0806             0.0343
+
+==========================================================================
+STEP 7 - SAMPLE PREDICTION TEST
+==========================================================================
+Sample reading:
+ ph  Hardness  Solids  Chloramines  Sulfate  Conductivity  Organic_carbon  Trihalomethanes  Turbidity
+7.2     196.0 20500.0          7.1    340.0         430.0            14.2             66.0        3.9
+
+  Logistic Regression    -> class 0 (NOT POTABLE)  P(potable) = 0.497
+  Decision Tree          -> class 0 (NOT POTABLE)  P(potable) = 0.483
+  Random Forest          -> class 0 (NOT POTABLE)  P(potable) = 0.365
+  Gradient Boosting      -> class 0 (NOT POTABLE)  P(potable) = 0.348
+
+==========================================================================
+STEP 8 - SAVE MODELS & ARTEFACTS
+==========================================================================
+  saved models/logistic_regression.joblib
+  saved models/decision_tree.joblib
+  saved models/random_forest.joblib
+  saved models/gradient_boosting.joblib
+  saved models/best_model.joblib  (=> Random Forest)
+  saved models/metadata.joblib
